@@ -1,0 +1,5 @@
+# Dataset exploration environment. GPU packages are installed separately.
+datasets==4.4.1
+ipykernel==7.1.0
+matplotlib==3.10.8
+pandas==2.3.3
