@@ -14,6 +14,17 @@ python -m venv .venv
 
 Select `.venv\Scripts\python.exe` as the Jupyter kernel in your editor. Use `notebooks/` for exploration and demonstrations and `src/customer_support/` for reusable Python code. Keep datasets, weights, and run outputs in the ignored `data/`, `artifacts/`, `checkpoints/`, and `runs/` directories.
 
+## Dataset exploration
+
+Open [the EDA notebook](notebooks/01_dataset_eda.ipynb), select the project virtual environment, and run all cells. The notebook loads an immutable Bitext revision from Hugging Face and reports label coverage, text lengths, missing values, and duplicate or ambiguous pairs.
+
+Run the test suite from the repository root after installing the requirements. The tests use local sample records and a mocked dataset loader, so they run without downloading Bitext.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
 ## Roadmap
 
 1. Initialize the project and check the environment.
