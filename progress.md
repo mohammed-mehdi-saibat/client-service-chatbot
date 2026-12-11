@@ -33,6 +33,8 @@
 
 ## Next phase — LoRA fine-tuning on Vast.ai
 
-- Start with a short LoRA pilot on Vast.ai and verify checkpoint resume before the full 10-epoch run.
+- Prepared a TRL/PEFT training command with a 20-step pilot and a separate 10-epoch mode. Verified completion masking, validation loss, adapter export, and resume from step 10 to 20 with a small Qwen test model on local CUDA.
+- Checked tokenized lengths across the full training and validation splits. The longest formatted examples were 521 and 507 tokens, respectively, within the configured 768-token limit.
+- Run the pilot with the pinned Qwen2.5-1.5B-Instruct weights on Vast.ai to measure VRAM and throughput before starting the full run.
 
 The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.

@@ -37,6 +37,28 @@ The local Windows baseline uses PyTorch 2.10.0 with CUDA 12.8. Install that buil
 .\.venv\Scripts\python.exe -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128
 ```
 
+## LoRA pilot
+
+Use a single BF16-capable CUDA GPU on Vast.ai. Clone the repository into the instance, transfer `data/processed/train.jsonl` and `data/processed/validation.jsonl` from the local project, and use the instance's CUDA-enabled PyTorch environment. The training entry point reads those two splits and applies loss to assistant completions.
+
+From the repository root on the instance:
+
+```bash
+python -m pip install -r requirements-training.txt
+python -m pip check
+export PYTHONPATH="$PWD/src"
+python -m customer_support.train_lora pilot --output-dir runs/lora-pilot
+python -m customer_support.train_lora pilot --output-dir runs/lora-resume --resume-from-checkpoint runs/lora-pilot/checkpoint-10
+```
+
+The pilot uses 320 training rows and 32 validation rows with a fixed sampling seed. It evaluates and saves every 10 optimizer steps and ends at step 20. The resume command continues from step 10 to step 20 in a fresh output directory. Check `trainer_state.json` for loss history, `train_results.json` for run time and peak CUDA memory, and `eval_results.json` for validation loss. Copy the run folders back before releasing the instance.
+
+Use the first pilot's wall time and measured examples per second to estimate the full run, allowing extra time for validation and checkpointing. Start the 10-epoch run with a fresh adapter once the pilot is verified:
+
+```bash
+python -m customer_support.train_lora full --output-dir runs/lora-full
+```
+
 ## Roadmap
 
 1. Initialize the project and check the environment.
