@@ -18,11 +18,23 @@ Select `.venv\Scripts\python.exe` as the Jupyter kernel in your editor. Use `not
 
 Open [the EDA notebook](notebooks/01_dataset_eda.ipynb), select the project virtual environment, and run all cells. The notebook loads an immutable Bitext revision from Hugging Face and reports label coverage, text lengths, missing values, and duplicate or ambiguous pairs.
 
+Then run [the preprocessing notebook](notebooks/02_conversational_preprocessing.ipynb). It compares whitespace and Qwen token lengths, applies the chat template, and exports JSON Lines files to the ignored `data/processed/` directory. Prompt variants share one split to prevent overlap.
+
 Run the test suite from the repository root after installing the requirements. The tests use local sample records and a mocked dataset loader, so they run without downloading Bitext.
 
 ```powershell
 $env:PYTHONPATH = "$PWD\src"
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+## Transformers and baseline inference
+
+Use [the Qwen baseline notebook](notebooks/03_transformers_qwen_baseline.ipynb) after running preprocessing and installing PyTorch in the project environment. The notebook covers Transformer fundamentals, runs the pinned Qwen checkpoint on one validation example per category, and saves the replies and generation settings to `artifacts/qwen_baseline.json`.
+
+The local Windows baseline uses PyTorch 2.10.0 with CUDA 12.8. Install that build from the [PyTorch wheel index](https://pytorch.org/get-started/previous-versions/) with the project interpreter:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128
 ```
 
 ## Roadmap

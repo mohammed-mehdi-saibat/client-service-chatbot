@@ -5,18 +5,34 @@
 - Read the project requirements and checked the workspace before creating the scaffold.
 - Recorded Python 3.13.15, Git 2.56.0, NVIDIA driver 573.44, and RTX 2000 Ada Generation with 8188 MiB VRAM.
 - Created a Python virtual environment, direct dependency pins for data exploration, and separate locations for notebooks and reusable code.
-- The virtual environment starts. Pip found no package candidates in this session, including when pointed directly at PyPI. Install the pinned dependencies and run import checks when package access is available. PyTorch CUDA and BitsAndBytes execution remain unverified.
+- Verified the virtual environment and installed the pinned data and tokenization dependencies. PyTorch CUDA and BitsAndBytes execution are tracked separately.
 - Kept the specification and generated artifacts outside Git. WSL inspection returned access denied, so Linux GPU access requires verification before vLLM setup.
 - Git initialized on `main` and ignore rules were verified. The project owner pushed the initial commit. The GitHub connector confirmed access to the repository.
 - Defer model-stack versions to the first phase that needs them. Verify a small GPU operation and measure peak memory on a short pilot before either 10-epoch training run. Record precision, sequence length, batch size, gradient accumulation, and gradient checkpointing for reproducibility.
 
-## Current phase — Dataset acquisition and exploration
+## Completed phase — Dataset acquisition and exploration
 
 - Prepared [the EDA notebook](notebooks/01_dataset_eda.ipynb) against Bitext revision `430d1a89bd93bd1fa23c16f29dd53e73f0087443`. The publisher lists the CDLA-Sharing-1.0 license, one train split with 26,872 rows, and five text fields.
 - Added checks for the expected schema and row count, plus summaries of labels, text lengths, missing values, duplicates, and instructions with multiple responses or labels.
 - Moved loading, validation, profiling, and plot creation into reusable functions in `src/customer_support/eda.py`. The notebook calls these functions and displays their results.
-- Added a notebook syntax test and unit tests for dataset revision handling, label counts, missing values, duplicates, and text lengths. The notebook syntax test passed. The EDA unit tests still require the project dependencies.
-- Pip still found no candidates in this session. Execute the notebook from a clean kernel once dependencies are available, record the measured findings, and carry the confirmed cleaning and split decisions into phase 3.
+- Confirmed the executed notebook reports 26,872 rows, zero nulls or blanks, zero exact duplicate pairs, 989 instructions with multiple responses, and zero instructions with conflicting exact-match labels. The seven Phase 2 tests passed.
 - The Jira project destination is pending.
+
+## Completed phase — Conversational preprocessing
+
+- Added a reusable preprocessing module, a notebook, and tests. Preserved placeholders, response line breaks, and distinct answers. Grouped case and whitespace variants of each prompt before splitting.
+- Validated the cached Bitext revision. All 26,872 pairs remained after cleaning. Train, validation, and test contain 21,498, 2,687, and 2,687 rows, respectively. Every split includes all 27 intents, with no normalized instruction overlap.
+- Installed Transformers 4.57.3 and ran all preprocessing notebook cells with the pinned Qwen tokenizer. Verified the rendered chat example and the three JSONL exports under `data/processed/`. At the 95th percentile, training instructions and responses contained 15 and 255 Qwen tokens, respectively, before chat formatting.
+- All 11 tests pass, and pip reports no broken requirements.
+
+## Completed phase — Transformers and the Qwen baseline
+
+- Added the Transformer fundamentals and baseline workflow in [the Qwen baseline notebook](notebooks/03_transformers_qwen_baseline.ipynb). It uses one example per validation category and reserves the test split for final comparison.
+- Verified a CUDA operation on the local RTX 2000 Ada Laptop GPU with PyTorch 2.10.0 and CUDA 12.8. Ran the pinned Qwen2.5-1.5B-Instruct checkpoint in FP16 with greedy decoding and a 256-token output cap. Verified all 11 replies in `artifacts/qwen_baseline.json`.
+- The smoke test found refusals on routine account and delivery requests, and a refund reply that assumed an employment context. These observations are qualitative and come from one example per category.
+
+## Next phase — LoRA fine-tuning on Vast.ai
+
+- Start with a short LoRA pilot on Vast.ai and verify checkpoint resume before the full 10-epoch run.
 
 The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.
