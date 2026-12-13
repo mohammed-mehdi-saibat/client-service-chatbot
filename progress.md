@@ -38,3 +38,11 @@
 - Run the pilot with the pinned Qwen2.5-1.5B-Instruct weights on Vast.ai to measure VRAM and throughput before starting the full run.
 
 The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.
+
+## Full LoRA and QLoRA preparation
+
+- The Vast.ai RTX 3090 LoRA pilot completed 20 optimizer steps with training loss 1.2182, validation loss 1.2134, and 12.02 GiB peak reserved VRAM. Resuming checkpoint 10 reached step 20 and yielded validation loss 1.2136. The local pilot archive and remote SHA-256 matched.
+- The controlled LoRA benchmark selected batch 2 with accumulation 8 and gradient checkpointing disabled. It reached 5.91 examples/second and reserved 14.58 GiB on the longest training examples. Faster configurations had less memory headroom.
+- BitsAndBytes 0.51.0 passed NF4 double-quantized BF16 forward/backward. QLoRA batch 4 with accumulation 4 and checkpointing reached 5.63 examples/second and reserved 21.32 GiB on the longest examples.
+- The approved full runs use independent base weights, ten epochs, verified ordered conversation fingerprints, and a sequential launcher with same-configuration resume. See the [training and recovery runbook](docs/full-training.md).
+- Pending after the full runs and verified local backups: base/LoRA/QLoRA test-set generation, BLEU/ROUGE/BERTScore and human evaluation, vLLM benchmark, Streamlit, Docker, documentation and Jira delivery.

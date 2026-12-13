@@ -1,0 +1,14 @@
+{
+  "train": {
+    "examples": 21498,
+    "messages_sha256": "3c1068cf90a4c1e225f3a7146dfd907adc7d11e40722533e1b0058581ada3801"
+  },
+  "validation": {
+    "examples": 2687,
+    "messages_sha256": "a48e287f82f4b344d58a2ccfb3e06fc12fc475c2c1573d438fc74b7ec57a2a2b"
+  },
+  "test": {
+    "examples": 2687,
+    "messages_sha256": "f3d0fe7f7ba4e9a01d0a23da950379070a89584b5bf62b08d1efdee342f71909"
+  }
+}
