@@ -60,6 +60,7 @@ def build_trainer(data, tokenizer, model, output_dir, pilot, *, training_overrid
         gradient_accumulation_steps=8,
         eval_strategy="steps" if pilot else "epoch",
         save_strategy="steps" if pilot else "epoch",
+        save_total_limit=2,
     )
     training_settings.update(training_overrides or {})
     return SFTTrainer(
@@ -88,7 +89,6 @@ def build_trainer(data, tokenizer, model, output_dir, pilot, *, training_overrid
             logging_steps=1 if pilot else 10,
             eval_steps=10 if pilot else None,
             save_steps=10,
-            save_total_limit=2,
             report_to="none",
             **training_settings,
         ),
