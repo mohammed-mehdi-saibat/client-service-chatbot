@@ -11,6 +11,8 @@ The two experiments start independently from the pinned Qwen2.5-1.5B-Instruct ba
 
 Both runs use seed 42, a 768-token limit, assistant-completion loss, LoRA rank 16, alpha 32, dropout 0.05 and all linear layers. The configured learning rate is `1e-4`, with a linear schedule and zero warmup. Transformers uses its fused AdamW default on this PyTorch build. The resolved Trainer and PEFT settings, chat template, software versions, driver and split hashes are written to `experiment.json`.
 
+The [measured pilot and benchmark results](../reports/adapter-pilots.json) record losses, throughput, and memory separately from the projected full-run costs.
+
 ## Monitoring and recovery
 
 From the remote project root, substitute the pre-training Git SHA for `COMMIT`.

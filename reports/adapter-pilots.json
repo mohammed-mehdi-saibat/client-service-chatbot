@@ -1,0 +1,204 @@
+{
+  "pilot_and_resume": {
+    "lora-pilot": {
+      "train": {
+        "epoch": 1.0,
+        "peak_cuda_allocated_mib": 4917.4267578125,
+        "peak_cuda_reserved_mib": 12304.0,
+        "total_flos": 515634953324544.0,
+        "train_loss": 1.2181980848312377,
+        "train_runtime": 106.4803,
+        "train_samples_per_second": 3.005,
+        "train_steps_per_second": 0.188
+      },
+      "eval": {
+        "epoch": 1.0,
+        "eval_entropy": 1.495053470134735,
+        "eval_loss": 1.2133690118789673,
+        "eval_mean_token_accuracy": 0.6734001114964485,
+        "eval_num_tokens": 52971.0,
+        "eval_runtime": 2.0773,
+        "eval_samples_per_second": 15.405,
+        "eval_steps_per_second": 7.702
+      }
+    },
+    "lora-resume": {
+      "train": {
+        "epoch": 1.0,
+        "peak_cuda_allocated_mib": 4844.08837890625,
+        "peak_cuda_reserved_mib": 12032.0,
+        "total_flos": 515634953324544.0,
+        "train_loss": 0.5676676213741303,
+        "train_runtime": 50.7518,
+        "train_samples_per_second": 6.305,
+        "train_steps_per_second": 0.394
+      },
+      "eval": {
+        "epoch": 1.0,
+        "eval_entropy": 1.496687799692154,
+        "eval_loss": 1.2135969400405884,
+        "eval_mean_token_accuracy": 0.671189796179533,
+        "eval_num_tokens": 25917.0,
+        "eval_runtime": 2.4721,
+        "eval_samples_per_second": 12.945,
+        "eval_steps_per_second": 6.472
+      }
+    }
+  },
+  "controlled_benchmarks": {
+    "lora-b2-on": {
+      "method": "lora",
+      "batch": 2,
+      "accumulation": 8,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 7,
+      "timed_steps": 6,
+      "seconds_per_step": 4.483784070830249,
+      "examples_per_second": 3.568414479209595,
+      "peak_allocated_mib": 4700.9541015625,
+      "peak_reserved_mib": 10168.0,
+      "train_loss": 1.330030815941947,
+      "validation_loss": 1.3291062116622925
+    },
+    "lora-b4-on": {
+      "method": "lora",
+      "batch": 4,
+      "accumulation": 4,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 7,
+      "timed_steps": 6,
+      "seconds_per_step": 2.3048563880001893,
+      "examples_per_second": 6.9418641800422165,
+      "peak_allocated_mib": 6153.0439453125,
+      "peak_reserved_mib": 16596.0,
+      "train_loss": 1.3302604811532157,
+      "validation_loss": 1.3292291164398193
+    },
+    "lora-b8-on": {
+      "method": "lora",
+      "batch": 8,
+      "accumulation": 2,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 7,
+      "timed_steps": 6,
+      "seconds_per_step": 1.446036517333899,
+      "examples_per_second": 11.06472748661955,
+      "peak_allocated_mib": 8992.95654296875,
+      "peak_reserved_mib": 22680.0,
+      "train_loss": 1.3297148432050432,
+      "validation_loss": 1.329742670059204
+    },
+    "lora-b2-off": {
+      "method": "lora",
+      "batch": 2,
+      "accumulation": 8,
+      "gradient_checkpointing": false,
+      "optimizer_steps": 7,
+      "timed_steps": 6,
+      "seconds_per_step": 2.7086060828296468,
+      "examples_per_second": 5.907097418641621,
+      "peak_allocated_mib": 7623.94873046875,
+      "peak_reserved_mib": 11750.0,
+      "train_loss": 1.330030815941947,
+      "validation_loss": 1.3291062116622925
+    },
+    "lora-b4-off": {
+      "method": "lora",
+      "batch": 4,
+      "accumulation": 4,
+      "gradient_checkpointing": false,
+      "optimizer_steps": 7,
+      "timed_steps": 6,
+      "seconds_per_step": 1.4467107918317197,
+      "examples_per_second": 11.059570503197786,
+      "peak_allocated_mib": 11740.65625,
+      "peak_reserved_mib": 20626.0,
+      "train_loss": 1.3302604811532157,
+      "validation_loss": 1.3292291164398193
+    },
+    "qlora-b4-on": {
+      "method": "qlora",
+      "longest_examples": false,
+      "batch": 4,
+      "accumulation": 4,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 7,
+      "timed_steps": 6,
+      "seconds_per_step": 2.8402106973323193,
+      "examples_per_second": 5.633384880575258,
+      "peak_allocated_mib": 5187.154296875,
+      "peak_reserved_mib": 15472.0,
+      "train_loss": 1.3562627519880022,
+      "validation_loss": 1.3532946109771729
+    },
+    "stress-lora-b4-on": {
+      "method": "lora",
+      "longest_examples": true,
+      "batch": 4,
+      "accumulation": 4,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 2,
+      "timed_steps": 1,
+      "seconds_per_step": 2.6289190480019897,
+      "examples_per_second": 6.08615164934812,
+      "peak_allocated_mib": 7052.83935546875,
+      "peak_reserved_mib": 23148.0,
+      "train_loss": 1.2470195889472961,
+      "validation_loss": 1.4563672542572021
+    },
+    "stress-lora-b2-on": {
+      "method": "lora",
+      "longest_examples": true,
+      "batch": 2,
+      "accumulation": 8,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 2,
+      "timed_steps": 1,
+      "seconds_per_step": 4.473018660995876,
+      "examples_per_second": 3.577002738557265,
+      "peak_allocated_mib": 5148.65771484375,
+      "peak_reserved_mib": 11534.0,
+      "train_loss": 1.2473620176315308,
+      "validation_loss": 1.4565725326538086
+    },
+    "stress-lora-b2-off": {
+      "method": "lora",
+      "longest_examples": true,
+      "batch": 2,
+      "accumulation": 8,
+      "gradient_checkpointing": false,
+      "optimizer_steps": 2,
+      "timed_steps": 1,
+      "seconds_per_step": 2.8094504280015826,
+      "examples_per_second": 5.695064002742029,
+      "peak_allocated_mib": 8902.662109375,
+      "peak_reserved_mib": 14928.0,
+      "train_loss": 1.247656524181366,
+      "validation_loss": 1.456697702407837
+    },
+    "stress-qlora-b4-on": {
+      "method": "qlora",
+      "longest_examples": true,
+      "batch": 4,
+      "accumulation": 4,
+      "gradient_checkpointing": true,
+      "optimizer_steps": 2,
+      "timed_steps": 1,
+      "seconds_per_step": 3.1104330540110823,
+      "examples_per_second": 5.143978257100592,
+      "peak_allocated_mib": 6127.98974609375,
+      "peak_reserved_mib": 21832.0,
+      "train_loss": 1.2779622673988342,
+      "validation_loss": 1.47409987449646
+    }
+  },
+  "skipped": {
+    "lora-b16-on": {
+      "projected_reserved_mib": 34848
+    },
+    "lora-b8-off": {
+      "projected_reserved_mib": 38378
+    }
+  },
+  "nf4_double_quant_bf16_forward_backward": "passed"
+}

@@ -53,11 +53,7 @@ python -m customer_support.train_lora pilot --output-dir runs/lora-resume --resu
 
 The pilot uses 320 training rows and 32 validation rows with a fixed sampling seed. It evaluates and saves every 10 optimizer steps and ends at step 20. The resume command continues from step 10 to step 20 in a fresh output directory. Check `trainer_state.json` for loss history, `train_results.json` for run time and peak CUDA memory, and `eval_results.json` for validation loss. Copy the run folders back before releasing the instance.
 
-Use the first pilot's wall time and measured examples per second to estimate the full run, allowing extra time for validation and checkpointing. Start the 10-epoch run with a fresh adapter once the pilot is verified:
-
-```bash
-python -m customer_support.train_lora full --output-dir runs/lora-full
-```
+The [full-training runbook](docs/full-training.md) covers the approved, sequential 10-epoch LoRA and QLoRA experiments, their exact settings, monitoring, checkpoint recovery, and verified backup.
 
 ## Roadmap
 
