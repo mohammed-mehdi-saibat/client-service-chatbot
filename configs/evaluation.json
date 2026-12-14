@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "batch_size": 8,
+  "max_input_tokens": 768,
+  "max_new_tokens": 256,
+  "do_sample": false,
+  "num_beams": 1,
+  "dtype": "bfloat16",
+  "adapter": "adapter-best",
+  "training_commit": "d393579fcc41b926ca125484c4fede252862b8ea",
+  "bertscore": {
+    "model": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "layers": 5,
+    "batch_size": 32
+  }
+}

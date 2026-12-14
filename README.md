@@ -55,6 +55,8 @@ The pilot uses 320 training rows and 32 validation rows with a fixed sampling se
 
 The [full-training runbook](docs/full-training.md) covers the approved, sequential 10-epoch LoRA and QLoRA experiments, their exact settings, monitoring, checkpoint recovery, and verified backup.
 
+Both full runs are complete. See the [measured training comparison](reports/full-training.md) and the [held-out evaluation protocol](docs/evaluation.md) for checkpoint selection, metric settings, and human review.
+
 ## Roadmap
 
 1. Initialize the project and check the environment.

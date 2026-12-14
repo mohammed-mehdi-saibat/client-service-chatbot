@@ -47,3 +47,9 @@ The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.
 - The approved full runs use independent base weights, ten epochs, verified ordered conversation fingerprints, and a sequential launcher with same-configuration resume. See the [training and recovery runbook](docs/full-training.md).
 - Full LoRA started on 2026-12-13 at 14:23:34 UTC from source commit `d393579fcc41b926ca125484c4fede252862b8ea`. Optimizer step 10 of 13,440 was observed on the RTX 3090. QLoRA is queued after successful LoRA and remote artifact packaging. The source export needed a Bash line-ending fix, and the first LoRA initialization exposed a duplicate checkpoint-retention argument. Both were corrected before the successful launch.
 - Pending after the full runs and verified local backups: base/LoRA/QLoRA test-set generation, BLEU/ROUGE/BERTScore and human evaluation, vLLM benchmark, Streamlit, Docker, documentation and Jira delivery.
+
+## Comparative evaluation preparation
+
+- Both full 10-epoch jobs completed, and both local backup archives and all manifest members passed SHA-256 verification. The adapters for the lowest validation loss were LoRA checkpoint 4,032 and QLoRA checkpoint 5,376. The step-13,440 adapters are retained separately.
+- Generated the [measured training report](reports/full-training.md) from the verified archives. Validation loss increased after the early minimum in each run, with a larger increase for LoRA.
+- Verified the 2,687-row held-out fingerprint and extracted both best-validation adapters under ignored artifacts. The [evaluation protocol](docs/evaluation.md) specifies matched BF16 generation, SacreBLEU, ROUGE, BERTScore, and blinded review. Full generation and scoring await approval.
