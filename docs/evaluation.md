@@ -1,6 +1,6 @@
 # Held-out model comparison
 
-The completed [held-out report](../reports/held-out-results.md) records all 8,061 scored replies. LoRA leads the automatic metrics. The blinded worksheet is ready for human rating, and the [vLLM plan](vllm-plan.md) uses LoRA as the provisional deployment candidate.
+The completed [held-out report](../reports/held-out-results.md) records all 8,061 scored replies. LoRA leads the automatic metrics. The [automated judge](llm-judge.md) rated QLoRA higher for correctness, and the [vLLM plan](vllm-plan.md) uses it as the provisional deployment candidate pending the blinded human spot check.
 
 ## Experiment design
 
@@ -45,7 +45,19 @@ The review export selects **60 unique normalized requests** with seed 42, cyclin
 
 Distinguish generic guidance or a request for missing details from invented order statuses, refund promises, policies or claims that an action was already performed. The reference is a guide. Accept a different valid workflow where the request supports it. Include coherence and completeness observations in the evidence field. After unblinding, report per-model score distributions and mean ratings, hallucination counts with the `unclear` count separate, category coverage, and representative examples. Use these judgments and the automatic results together for model selection.
 
-The local reviewer copy is `artifacts/human-review/worksheet.csv`. Open that file directly, fill the rating, evidence and reviewer columns, then save a separate rated CSV. Leave the archive and model key closed while rating. The original blanks remain available if a second reviewer participates.
+Run the local reviewer from the repository root in PowerShell. The original CSV stays intact. Ratings and the current request are saved in `artifacts/human-review/ratings.sqlite3`. Notes save when you leave the field or press `Ctrl+Enter`. Use one local reviewer database per reviewer.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+.\.venv\Scripts\python.exe -m pip install -r requirements-review.txt
+.\.venv\Scripts\python.exe -m streamlit run scripts/review_app.py --server.address 127.0.0.1
+```
+
+Complete all 180 ratings and click **Lock review** after checking your notes. Only then run the separate aggregator. It verifies that the archived worksheet matches the locked review, then writes model-level means, hallucination counts (including `unclear`), and automatic scores to `artifacts/human-review/aggregates.json`. It does not export response-to-model mappings. The rating and automatic denominators are separately recorded.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/aggregate_human_review.py artifacts/comparative-0a80cdffa20b53def7347d8e2d0ce5282ff53ebb.tar
+```
 
 ## GPU and budget estimate
 

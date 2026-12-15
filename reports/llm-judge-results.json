@@ -1,0 +1,56 @@
+{
+  "method": "automated LLM judge",
+  "responses_per_model": 60,
+  "judge": "qwen3.5:4b",
+  "judge_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "models": {
+    "base": {
+      "relevance": 1.3833333333333333,
+      "correctness": 1.1666666666666667,
+      "hallucination": {
+        "yes": 1,
+        "no": 11,
+        "unclear": 48
+      },
+      "automatic": {
+        "bleu": 5.58965245931986,
+        "rouge1": 0.28710222180315653,
+        "rouge2": 0.07998500478597324,
+        "rougeL": 0.18063095359752215,
+        "bert_f1": 0.7658091565912258
+      }
+    },
+    "lora": {
+      "relevance": 2,
+      "correctness": 1.4333333333333333,
+      "hallucination": {
+        "yes": 1,
+        "no": 26,
+        "unclear": 33
+      },
+      "automatic": {
+        "bleu": 34.59905336756129,
+        "rouge1": 0.610001496872627,
+        "rouge2": 0.3561804428986122,
+        "rougeL": 0.45857906605868115,
+        "bert_f1": 0.8820834220631397
+      }
+    },
+    "qlora": {
+      "relevance": 2,
+      "correctness": 1.7,
+      "hallucination": {
+        "yes": 1,
+        "no": 42,
+        "unclear": 17
+      },
+      "automatic": {
+        "bleu": 31.89363515425197,
+        "rouge1": 0.5934399862798734,
+        "rouge2": 0.3336545996373716,
+        "rougeL": 0.43812296040429927,
+        "bert_f1": 0.8761552096211782
+      }
+    }
+  }
+}

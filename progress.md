@@ -56,3 +56,5 @@ The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.
 
 - Completed all 8,061 held-out generations and automatic scores on the RTX 5090. The local result archive passed SHA-256 checks on all 1,041 members, and every prediction and score ID was present. LoRA led all five automatic metrics. The [measured report](reports/held-out-results.md) separates automatic results from the still-pending blinded ratings.
 - Pending: complete blinded human review, finalize model selection, execute the approved [vLLM benchmark plan](docs/vllm-plan.md), then deliver Streamlit, Docker and Jira work.
+- The local [blinded reviewer](docs/evaluation.md#blinded-qualitative-review) is ready. Ratings are saved separately and aggregation is gated on a completed, locked review.
+- Full manual rating was replaced by [automated qualitative evaluation](docs/llm-judge.md). All 180 local judge ratings were finalized. QLoRA checkpoint 5,376 is the deployment validation candidate based on judged correctness, while LoRA leads the automatic reference metrics. The 11-request blinded manual spot check is pending.

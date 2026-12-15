@@ -3,6 +3,9 @@
 /.env
 /.env.*
 /.aws/
+/.ssh/
+*.pem
+*.key
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -20,3 +23,7 @@ __pycache__/
 *.pth
 *.gguf
 *.parquet
+*.tar
+*.tar.gz
+*.sqlite3
+*.sqlite3-*

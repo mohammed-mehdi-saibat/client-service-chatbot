@@ -1,6 +1,6 @@
 # vLLM deployment and benchmark plan
 
-**Deployment candidate** is Qwen2.5-1.5B-Instruct at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` with LoRA checkpoint 4,032, rank 16. It leads all five held-out automatic metrics. Final selection follows the blinded review for relevance, correctness and unsupported claims. Reuse the verified adapter SHA-256 from [the evaluation record](../reports/held-out-results.json).
+**Deployment validation candidate** is Qwen2.5-1.5B-Instruct at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` with QLoRA checkpoint 5,376, rank 16, on the dense BF16 base used for evaluation. LoRA led the automatic metrics. QLoRA led judged correctness, the priority for support replies. The blinded human spot check remains pending. Use the [judge report](llm-judge.md) and adapter SHA-256 from [the evaluation record](../reports/held-out-results.json).
 
 ## First approved deployment run
 
