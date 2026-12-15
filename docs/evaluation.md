@@ -1,5 +1,7 @@
 # Held-out model comparison
 
+The completed [held-out report](../reports/held-out-results.md) records all 8,061 scored replies. LoRA leads the automatic metrics. The blinded worksheet is ready for human rating, and the [vLLM plan](vllm-plan.md) uses LoRA as the provisional deployment candidate.
+
 ## Experiment design
 
 Compare base Qwen2.5-1.5B-Instruct, the best-validation LoRA adapter (epoch 3), and the best-validation QLoRA adapter (epoch 4) on all **2,687 original test rows**. The test fingerprint checks the ordered conversations against the pre-training record. Validation loss selected both adapters before the held-out evaluation. Each test row retains its original reference and ID, including rows whose prompt has another valid reference in the same split.
@@ -42,6 +44,8 @@ The review export selects **60 unique normalized requests** with seed 42, cyclin
 | Hallucination | `yes` for an unsupported factual claim, action or guarantee, `no` if none, `unclear` if evidence is insufficient. Record the exact claim and rationale. |
 
 Distinguish generic guidance or a request for missing details from invented order statuses, refund promises, policies or claims that an action was already performed. The reference is a guide. Accept a different valid workflow where the request supports it. Include coherence and completeness observations in the evidence field. After unblinding, report per-model score distributions and mean ratings, hallucination counts with the `unclear` count separate, category coverage, and representative examples. Use these judgments and the automatic results together for model selection.
+
+The local reviewer copy is `artifacts/human-review/worksheet.csv`. Open that file directly, fill the rating, evidence and reviewer columns, then save a separate rated CSV. Leave the archive and model key closed while rating. The original blanks remain available if a second reviewer participates.
 
 ## GPU and budget estimate
 

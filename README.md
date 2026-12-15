@@ -57,6 +57,8 @@ The [full-training runbook](docs/full-training.md) covers the approved, sequenti
 
 Both full runs are complete. See the [measured training comparison](reports/full-training.md) and the [held-out evaluation protocol](docs/evaluation.md) for checkpoint selection, metric settings, and human review.
 
+The [full held-out results](reports/held-out-results.md) compare all three models on 2,687 test rows each. LoRA led the automatic metrics and is the provisional candidate in the [vLLM deployment plan](docs/vllm-plan.md). The blinded human review is pending.
+
 ## Roadmap
 
 1. Initialize the project and check the environment.

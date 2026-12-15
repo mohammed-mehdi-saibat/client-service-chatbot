@@ -1,0 +1,122 @@
+{
+  "generation": {
+    "model": {
+      "id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+    },
+    "test": {
+      "examples": 2687,
+      "messages_sha256": "f3d0fe7f7ba4e9a01d0a23da950379070a89584b5bf62b08d1efdee342f71909"
+    },
+    "config": {
+      "seed": 42,
+      "batch_size": 8,
+      "max_input_tokens": 768,
+      "max_new_tokens": 256,
+      "do_sample": false,
+      "num_beams": 1,
+      "dtype": "bfloat16",
+      "adapter": "adapter-best",
+      "training_commit": "d393579fcc41b926ca125484c4fede252862b8ea",
+      "bertscore": {
+        "model": "distilbert/distilbert-base-uncased",
+        "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+        "layers": 5,
+        "batch_size": 32
+      }
+    },
+    "examples": 2687,
+    "smoke": false,
+    "sample_ids": null,
+    "adapters": {
+      "lora": {
+        "checkpoint": "checkpoint-4032",
+        "adapter": "adapter-best",
+        "config_sha256": "eda88366f012b1308b1109ea18170ae0daba5dd6c0dd6a93ae3467497f011353",
+        "weights_sha256": "670a1ba7d6cf5940e81605c960acc5a49f76cef8608cb18d4fc48b121c414c3e"
+      },
+      "qlora": {
+        "checkpoint": "checkpoint-5376",
+        "adapter": "adapter-best",
+        "config_sha256": "7a592e46f30619ed36ff85c3d50e304d6507917bd964e9a3e7be4e48b65e10fe",
+        "weights_sha256": "50cceb9d6aaf1695eb86f060093d0ca6069d4ba45752e6430bc7f1e56d226e2f"
+      }
+    },
+    "environment": {
+      "device": "cuda",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "cuda": "13.4",
+      "python": "3.12.3",
+      "packages": {
+        "torch": "2.14.0a0+4fdf77b940.nv26.8.63802676",
+        "transformers": "4.57.3",
+        "peft": "0.18.0"
+      },
+      "commit": "0a80cdffa20b53def7347d8e2d0ce5282ff53ebb"
+    }
+  },
+  "scores": {
+    "examples": 2687,
+    "smoke": false,
+    "bertscore_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "bertscore_hash": "/workspace/.hf_home/hub/models--distilbert--distilbert-base-uncased/snapshots/12040accade4e8a0f71eabdb258fecc2e7e948be_L5_no-idf_version=0.3.12(hug_trans=4.57.3)",
+    "packages": {
+      "bert-score": "0.3.13",
+      "rouge-score": "0.1.2",
+      "sacrebleu": "2.5.1"
+    },
+    "models": {
+      "base": {
+        "bleu": 5.58965245931986,
+        "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+        "rouge1": 0.28710222180315653,
+        "rouge2": 0.07998500478597324,
+        "rougeL": 0.18063095359752215,
+        "bert_precision": 0.7841159281652569,
+        "bert_recall": 0.7506320609627579,
+        "bert_f1": 0.7658091565912258,
+        "empty_replies": 0,
+        "hit_cap": 336,
+        "generated_tokens": 274055,
+        "generation_seconds": 2268.8932254062966,
+        "peak_allocated_bytes": 3244751360,
+        "peak_reserved_bytes": 3430940672
+      },
+      "lora": {
+        "bleu": 34.59905336756129,
+        "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+        "rouge1": 0.610001496872627,
+        "rouge2": 0.3561804428986122,
+        "rougeL": 0.45857906605868115,
+        "bert_precision": 0.8854445740552831,
+        "bert_recall": 0.8792838844216619,
+        "bert_f1": 0.8820834220631397,
+        "empty_replies": 0,
+        "hit_cap": 100,
+        "generated_tokens": 316282,
+        "generation_seconds": 3077.9015768077224,
+        "peak_allocated_bytes": 3318790656,
+        "peak_reserved_bytes": 3531603968
+      },
+      "qlora": {
+        "bleu": 31.89363515425197,
+        "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+        "rouge1": 0.5934399862798734,
+        "rouge2": 0.3336545996373716,
+        "rougeL": 0.43812296040429927,
+        "bert_precision": 0.8806562366253122,
+        "bert_recall": 0.8723319974981989,
+        "bert_f1": 0.8761552096211782,
+        "empty_replies": 0,
+        "hit_cap": 101,
+        "generated_tokens": 313377,
+        "generation_seconds": 3122.306423983071,
+        "peak_allocated_bytes": 3318939136,
+        "peak_reserved_bytes": 3523215360
+      }
+    }
+  },
+  "prediction_count": 8061,
+  "review_requests": 60,
+  "review_candidates": 180
+}

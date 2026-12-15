@@ -52,4 +52,7 @@ The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.
 
 - Both full 10-epoch jobs completed, and both local backup archives and all manifest members passed SHA-256 verification. The adapters for the lowest validation loss were LoRA checkpoint 4,032 and QLoRA checkpoint 5,376. The step-13,440 adapters are retained separately.
 - Generated the [measured training report](reports/full-training.md) from the verified archives. Validation loss increased after the early minimum in each run, with a larger increase for LoRA.
-- Verified the 2,687-row held-out fingerprint and extracted both best-validation adapters under ignored artifacts. The [evaluation protocol](docs/evaluation.md) specifies matched BF16 generation, SacreBLEU, ROUGE, BERTScore, and blinded review. Full generation and scoring await approval.
+- Verified the 2,687-row held-out fingerprint and extracted both best-validation adapters under ignored artifacts. The [evaluation protocol](docs/evaluation.md) specifies matched BF16 generation, SacreBLEU, ROUGE, BERTScore, and blinded review.
+
+- Completed all 8,061 held-out generations and automatic scores on the RTX 5090. The local result archive passed SHA-256 checks on all 1,041 members, and every prediction and score ID was present. LoRA led all five automatic metrics. The [measured report](reports/held-out-results.md) separates automatic results from the still-pending blinded ratings.
+- Pending: complete blinded human review, finalize model selection, execute the approved [vLLM benchmark plan](docs/vllm-plan.md), then deliver Streamlit, Docker and Jira work.
