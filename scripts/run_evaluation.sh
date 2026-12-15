@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD/src" HF_HOME="${HF_HOME:-/workspace/.hf_home}" PYTHONUNBUFFERED=1
 python=${EVAL_PYTHON:-/venv/main/bin/python}
 archives=${1:?Pass the verified full-training archive directory}
+export EVAL_HOURLY_RATE_USD=${EVAL_HOURLY_RATE_USD:?Pass the instance hourly rental rate}
 commit=$(cat EVALUATION_SOURCE_COMMIT)
 [[ $commit =~ ^[a-f0-9]{40}$ ]]
 run="runs/comparative-$commit"
@@ -41,6 +42,7 @@ if [[ ! -s "$run/benchmark.json" ]]; then
     evaluate score-smoke --output "$smoke" >> "$run/smoke.log" 2>&1
     "$python" - "$run" <<'PY'
 import json
+import os
 import sys
 from pathlib import Path
 from customer_support.eval_data import write_json
@@ -48,10 +50,10 @@ from customer_support.eval_data import write_json
 root = Path(sys.argv[1])
 scores = json.loads((root / "smoke/smoke-scores.json").read_text())
 manifest = json.loads((root / "smoke/generation.json").read_text())
-rate = 0.20
+rate = float(os.environ["EVAL_HOURLY_RATE_USD"])
 hours = {name: row["generation_seconds"] * manifest["test"]["examples"] / scores["examples"] / 3600
          for name, row in scores["models"].items()}
-result = {"estimated_generation_hours": hours, "hourly_rate_usd_unconfirmed": rate,
+result = {"estimated_generation_hours": hours, "hourly_rate_usd": rate,
           "estimated_generation_compute_usd": sum(hours.values()) * rate,
           "smoke_examples_per_model": scores["examples"], "resume_saved_batch_verified": True}
 write_json(root / "benchmark.json", result)

@@ -1,4 +1,7 @@
--r requirements-training.txt
+pandas==2.3.3
+transformers==4.57.3
+accelerate==1.12.0
+peft==0.18.0
 bert-score==0.3.13
 rouge-score==0.1.2
 sacrebleu==2.5.1

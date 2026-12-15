@@ -53,13 +53,13 @@ For the debriefing, explain teacher forcing versus free generation, validation c
 
 ## Detached execution on the existing Vast.ai instance
 
-Export the evaluation source at its exact Git commit. On the verified remote project directory, save the full source SHA in `EVALUATION_SOURCE_COMMIT`, place the transferred test file at `data/processed/test.jsonl`, and run `evaluate verify` against the existing training archives. Use `HF_HOME=/workspace/.hf_home` to reuse cached weights. Install `requirements-evaluation.txt` under `/venv/main` with the installed PyTorch build constrained to its current version. The evaluation runner uses the same BF16 settings as the local smoke test.
+Export the evaluation source at its exact Git commit. On the verified remote project directory, save the full source SHA in `EVALUATION_SOURCE_COMMIT` and place the transferred test file at `data/processed/test.jsonl`. On a fresh host, `scripts/stage_evaluation_adapters.py` creates small inference-only archives from the verified local training archives. It checks the selected members against their original hashes. Run `evaluate verify` with the transferred archives to check the ordered test fingerprint and adapter hashes again. Use `HF_HOME=/workspace/.hf_home` to cache pinned weights. With the NGC image, create `.venv` using `--system-site-packages` to reuse NGC PyTorch, then install `requirements-evaluation.txt` with the installed PyTorch build constrained to its current version. The runner uses the same BF16 settings as the local smoke test.
 
 ```bash
 cd /workspace/client-service-chatbot
 R="runs/comparative-$(cat EVALUATION_SOURCE_COMMIT)"
-A="runs/full-$(cat SOURCE_COMMIT)"
-tmux new-session -d -s chatbot-eval "bash scripts/run_evaluation.sh '$A'"
+A=artifacts/eval-adapters
+tmux new-session -d -s chatbot-eval "EVAL_PYTHON=$PWD/.venv/bin/python EVAL_HOURLY_RATE_USD=0.575 bash scripts/run_evaluation.sh '$A'"
 tmux ls
 tail -f "$R/status.tsv" "$R/generate.log"
 cat "$R/benchmark.json" "$R/exit-code"
