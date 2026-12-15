@@ -5,6 +5,7 @@ import subprocess
 import time
 from importlib.metadata import version
 from pathlib import Path
+from unittest.mock import patch
 
 from customer_support.eval_data import MODELS, prepare_adapter, read_json, sample_unique_prompts, write_json
 from customer_support.preprocessing import MODEL_ID, MODEL_REVISION
@@ -78,6 +79,7 @@ def source_commit():
 def generate(rows, expected, config, archives, output, device_name, limit, *, batch_budget=None):
     import torch
     from peft import PeftModel
+    from peft.tuners.lora import model as lora_backend
     from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
     device = torch.device(device_name)
@@ -121,7 +123,9 @@ def generate(rows, expected, config, archives, output, device_name, limit, *, ba
         model = AutoModelForCausalLM.from_pretrained(snapshot, local_files_only=True,
                                                     dtype=torch.bfloat16, use_safetensors=True).to(device)
         if method in adapters:
-            model = PeftModel.from_pretrained(model, adapters[method][0], is_trainable=False)
+            # A dense BF16 base needs no optional TorchAO adapter dispatcher.
+            with patch.object(lora_backend, "dispatch_torchao", return_value=None):
+                model = PeftModel.from_pretrained(model, adapters[method][0], is_trainable=False)
         model.eval()
         for path, chunk in pending:
             path.parent.mkdir(exist_ok=True)

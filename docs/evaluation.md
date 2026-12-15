@@ -68,6 +68,8 @@ find "$R/full" -name '[0-9]*.json' | wc -l
 
 The benchmark deliberately stops after one completed batch and resumes. The runner checks that the first batch's SHA-256 and modification time are unchanged, runs a separate 32-case smoke score, then starts the full split. Each completed prediction batch is replaced atomically. Restart the same tmux command after diagnosing a failure to validate and skip completed batches. A successful run ends with exit code `0`, `full/scores.json`, a blinded 180-reply worksheet, and a verified-format archive and manifest next to the run directory. Use `Ctrl+C` to stop tailing logs. If attached to tmux, press `Ctrl+b`, then `d`, to detach safely.
 
+On the RTX 5090 NGC image, the dependency resolver rejected the vendor's PyTorch prerelease for Accelerate. The run reused that verified PyTorch build and installed Accelerate, PEFT and BERTScore without automatic dependency changes, then checked imports and actual BF16 execution. The evaluator bypasses PEFT's optional TorchAO adapter dispatcher when attaching the adapters to the dense BF16 base. The NGC image's newer TorchAO API otherwise fails during attachment, even though the comparison uses no TorchAO quantization.
+
 From local PowerShell, use the verified host and port from the Vast.ai console. The sync script resumes the download and checks the archive SHA-256 and each member against the manifest.
 
 ```powershell
