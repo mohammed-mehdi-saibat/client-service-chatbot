@@ -16,13 +16,14 @@ python -m pip install -r requirements-evaluation.txt
 python -m customer_support.evaluate verify
 # After approval, a bounded smoke run can check GPU fit and wall time.
 python -m customer_support.evaluate generate --smoke-limit 32 --output runs/eval-smoke
+python -m customer_support.evaluate score-smoke --output runs/eval-smoke --device cpu
 # After approval for the full evaluation:
 python -m customer_support.evaluate generate
 python -m customer_support.evaluate score
 python -m customer_support.evaluate review
 ```
 
-`verify` checks the test fingerprint and hashes the adapter weights and configs against the verified training manifests. It extracts just the required files under the ignored `artifacts/` directory. `generate` writes a manifest and atomic prediction batches. Rerun the same command to skip completed batches. The score and review commands require complete predictions for every test row and refuse smoke runs. `score --device cpu` can score copied generations locally without a rental. `runs/held-out-evaluation` holds raw predictions, per-example scores, runtime and GPU memory measurements, aggregate scores and reviewer files. Publish aggregate results and approved examples, and leave raw dumps and binary weights outside Git.
+`verify` checks the test fingerprint and hashes the adapter weights and configs against the verified training manifests. It extracts just the required files under the ignored `artifacts/` directory. `generate` writes a manifest and atomic prediction batches. Rerun the same command to skip completed batches. A smoke run uses a seeded category-stratified sample of unique prompts and records the exact IDs. `score-smoke` scores only that manifest and writes `smoke-scores.json`. The full score and review commands require every test row and refuse smoke runs. `score --device cpu` can score copied generations locally without a rental. `runs/held-out-evaluation` holds raw predictions, per-example scores, runtime and GPU memory measurements, aggregate scores and reviewer files. Publish aggregate results and approved examples, and leave raw dumps and binary weights outside Git.
 
 - **BLEU** uses case-sensitive corpus SacreBLEU with tokenizer `13a`. The score is on a 0–100 scale and records the SacreBLEU signature. It rewards clipped n-gram precision and penalizes short outputs. [SacreBLEU](https://github.com/mjpost/sacrebleu)
 - **ROUGE** reports mean per-example ROUGE-1, ROUGE-2 and ROUGE-L F1 with stemming. ROUGE-L measures longest-common-subsequence overlap. The scores are on a 0–1 scale. [ROUGE score](https://pypi.org/project/rouge-score/)
@@ -49,3 +50,26 @@ One BF16-capable GPU is sufficient because generation loads one model at a time.
 **Forecast, not a measurement.** Three passes produce 8,061 replies. At 192 generated tokens per reply and an assumed aggregate 100–300 tokens/sec, decoding takes about 1.4–4.3 hours. If replies average closer to the 256-token cap, decoding can take up to 5.7 hours at the low end of that assumed rate. Allow **2–7 GPU hours** including setup and scoring, or approximately **$0.40–$1.40** at the previous provisional $0.20/hour, plus any storage and bandwidth. Local hardware may take longer and incurs no GPU rental. Use the 32-row smoke timings and observed response lengths to narrow the forecast before approving a rental. Qualitative review time is separate.
 
 For the debriefing, explain teacher forcing versus free generation, validation checkpoint selection, precision controls, paired test alignment, and why semantic similarity does not verify a claim about an order or refund.
+
+## Detached execution on the existing Vast.ai instance
+
+Export the evaluation source at its exact Git commit. On the verified remote project directory, save the full source SHA in `EVALUATION_SOURCE_COMMIT`, place the transferred test file at `data/processed/test.jsonl`, and run `evaluate verify` against the existing training archives. Use `HF_HOME=/workspace/.hf_home` to reuse cached weights. Install `requirements-evaluation.txt` under `/venv/main` with the installed PyTorch build constrained to its current version. The evaluation runner uses the same BF16 settings as the local smoke test.
+
+```bash
+cd /workspace/client-service-chatbot
+R="runs/comparative-$(cat EVALUATION_SOURCE_COMMIT)"
+A="runs/full-$(cat SOURCE_COMMIT)"
+tmux new-session -d -s chatbot-eval "bash scripts/run_evaluation.sh '$A'"
+tmux ls
+tail -f "$R/status.tsv" "$R/generate.log"
+cat "$R/benchmark.json" "$R/exit-code"
+find "$R/full" -name '[0-9]*.json' | wc -l
+```
+
+The benchmark deliberately stops after one completed batch and resumes. The runner checks that the first batch's SHA-256 and modification time are unchanged, runs a separate 32-case smoke score, then starts the full split. Each completed prediction batch is replaced atomically. Restart the same tmux command after diagnosing a failure to validate and skip completed batches. A successful run ends with exit code `0`, `full/scores.json`, a blinded 180-reply worksheet, and a verified-format archive and manifest next to the run directory. Use `Ctrl+C` to stop tailing logs. If attached to tmux, press `Ctrl+b`, then `d`, to detach safely.
+
+From local PowerShell, use the verified host and port from the Vast.ai console. The sync script resumes the download and checks the archive SHA-256 and each member against the manifest.
+
+```powershell
+.\scripts\sync_evaluation.ps1 -SshHost HOST -Port PORT -Commit EVALUATION_COMMIT -Python .\.venv\Scripts\python.exe
+```

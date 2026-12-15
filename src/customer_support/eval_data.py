@@ -2,11 +2,36 @@
 
 import hashlib
 import json
+import random
 import tarfile
+from collections import defaultdict
 
-from customer_support.preprocessing import MODEL_ID, MODEL_REVISION
+from customer_support.preprocessing import MODEL_ID, MODEL_REVISION, instruction_key
 
 MODELS = ("base", "lora", "qlora")
+
+
+def sample_unique_prompts(rows, count, seed):
+    rng = random.Random(seed)
+    order = list(rows)
+    rng.shuffle(order)
+    categories = defaultdict(list)
+    seen = set()
+    for row in order:
+        key = instruction_key(row["prompt"])
+        if key not in seen:
+            seen.add(key)
+            categories[row["category"]].append(row)
+    names = sorted(categories)
+    rng.shuffle(names)
+    selected = []
+    for index in range(max(map(len, categories.values()))):
+        for name in names:
+            if index < len(categories[name]):
+                selected.append(categories[name][index])
+                if len(selected) == count:
+                    return selected
+    raise ValueError("Not enough unique prompts for the requested sample")
 
 
 def read_json(path):

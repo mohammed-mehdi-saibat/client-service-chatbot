@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from customer_support.eval_data import load_test, write_json
+from customer_support.eval_data import load_test, sample_unique_prompts, write_json
 from customer_support.eval_generate import decode_batch, predictions_for
-from customer_support.eval_score import completed_predictions, export_review, review_sample
+from customer_support.eval_score import completed_predictions, export_review
 
 
 class EvaluationTests(unittest.TestCase):
@@ -70,9 +70,27 @@ class EvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete, matching"):
             completed_predictions(self.output, self.rows, expected, config)
 
+    def test_smoke_scoring_uses_recorded_sample_ids(self):
+        expected = {"examples": 3}
+        config = {"batch_size": 2, "seed": 42}
+        selected = sample_unique_prompts(self.rows, 2, 42)
+        ids = [row["id"] for row in selected]
+        metadata = {"smoke": True, "test": expected, "examples": 2, "config": config, "sample_ids": ids}
+        path = self.output / "generation.json"
+        write_json(path, metadata)
+        for method in ("base", "lora", "qlora"):
+            model = self.output / method
+            model.mkdir()
+            write_json(model / "00000.json", {"predictions": [{"id": i} for i in ids]})
+        validate = lambda: completed_predictions(self.output, self.rows, expected, config, smoke=True)
+        self.assertEqual([row["id"] for row in validate()["base"][0]], ids)
+        write_json(path, {**metadata, "sample_ids": ids[::-1]})
+        with self.assertRaisesRegex(ValueError, "Smoke sample IDs"):
+            validate()
+
     def test_review_is_reproducible_unique_and_blind(self):
-        sample = review_sample(self.rows, 2, 42)
-        self.assertEqual(sample, review_sample(self.rows, 2, 42))
+        sample = sample_unique_prompts(self.rows, 2, 42)
+        self.assertEqual(sample, sample_unique_prompts(self.rows, 2, 42))
         self.assertEqual({row["category"] for row in sample}, {"REFUND", "ORDER"})
         config = {"batch_size": 3, "seed": 42}
         expected = {"examples": 3}

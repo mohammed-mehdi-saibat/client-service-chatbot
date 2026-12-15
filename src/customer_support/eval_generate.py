@@ -4,9 +4,25 @@ import platform
 import subprocess
 import time
 from importlib.metadata import version
+from pathlib import Path
 
-from customer_support.eval_data import MODELS, prepare_adapter, read_json, write_json
-from customer_support.preprocessing import MODEL_ID, MODEL_REVISION, load_tokenizer
+from customer_support.eval_data import MODELS, prepare_adapter, read_json, sample_unique_prompts, write_json
+from customer_support.preprocessing import MODEL_ID, MODEL_REVISION
+
+
+def base_snapshot():
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    options = {"revision": MODEL_REVISION, "allow_patterns": ["*.json", "*.txt", "model.safetensors"]}
+    try:
+        cached = Path(snapshot_download(MODEL_ID, local_files_only=True, **options))
+        required = ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json")
+        if all((cached / file).is_file() for file in required):
+            return cached
+    except LocalEntryNotFoundError:
+        pass
+    return Path(snapshot_download(MODEL_ID, **options))
 
 
 def shard_path(output, model, start):
@@ -52,31 +68,41 @@ def decode_batch(model, tokenizer, rows, config, device):
             "peak_reserved_bytes": torch.cuda.max_memory_reserved(device) if device.type == "cuda" else None}
 
 
-def generate(rows, expected, config, archives, output, device_name, limit):
+def source_commit():
+    exported = Path("EVALUATION_SOURCE_COMMIT")
+    if exported.is_file():
+        return exported.read_text(encoding="ascii").strip()
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+
+
+def generate(rows, expected, config, archives, output, device_name, limit, *, batch_budget=None):
     import torch
     from peft import PeftModel
-    from transformers import AutoModelForCausalLM, set_seed
+    from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
 
     device = torch.device(device_name)
     if device.type == "cuda" and (not torch.cuda.is_available() or not torch.cuda.is_bf16_supported()):
         raise RuntimeError("This evaluation needs a BF16-capable CUDA device")
-    selected = rows if limit is None else rows[:limit]
+    selected = rows if limit is None else sample_unique_prompts(rows, limit, config["seed"])
     output.mkdir(parents=True, exist_ok=True)
     adapters = {method: prepare_adapter(archives, archives / "evaluation-adapters", method, config)
                 for method in MODELS if method != "base"}
     metadata = {"model": {"id": MODEL_ID, "revision": MODEL_REVISION}, "test": expected,
                 "config": config, "examples": len(selected), "smoke": limit is not None,
+                "sample_ids": [row["id"] for row in selected] if limit is not None else None,
                 "adapters": {method: info for method, (_, info) in adapters.items()},
                 "environment": {"device": device_name, "gpu": torch.cuda.get_device_name(device)
                                 if device.type == "cuda" else None, "cuda": torch.version.cuda,
                                 "python": platform.python_version(),
                                 "packages": {name: version(name) for name in ("torch", "transformers", "peft")},
-                                "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()}}
+                                "commit": source_commit()}}
     manifest = output / "generation.json"
     if manifest.exists() and read_json(manifest) != metadata:
         raise ValueError("Generation configuration changed. Use a new output directory")
     write_json(manifest, metadata)
-    tokenizer = load_tokenizer()
+    snapshot = base_snapshot()
+    print(f"Loading tokenizer from pinned snapshot {MODEL_REVISION}", flush=True)
+    tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
     tokenizer.padding_side = "left"
     batch = config["batch_size"]
     for method in MODELS:
@@ -90,8 +116,9 @@ def generate(rows, expected, config, archives, output, device_name, limit):
                 pending.append((path, chunk))
         if not pending:
             continue
+        print(f"{method}: initializing BF16 model", flush=True)
         set_seed(config["seed"])
-        model = AutoModelForCausalLM.from_pretrained(MODEL_ID, revision=MODEL_REVISION,
+        model = AutoModelForCausalLM.from_pretrained(snapshot, local_files_only=True,
                                                     dtype=torch.bfloat16, use_safetensors=True).to(device)
         if method in adapters:
             model = PeftModel.from_pretrained(model, adapters[method][0], is_trainable=False)
@@ -99,7 +126,12 @@ def generate(rows, expected, config, archives, output, device_name, limit):
         for path, chunk in pending:
             path.parent.mkdir(exist_ok=True)
             write_json(path, decode_batch(model, tokenizer, chunk, config, device))
-            print(f"{method}: {chunk[-1]['id'] + 1}/{len(selected)}", flush=True)
+            print(f"{method}: {int(path.stem) + len(chunk)}/{len(selected)}", flush=True)
+            if batch_budget is not None:
+                batch_budget -= 1
+                if batch_budget == 0:
+                    print("Paused after saving a complete batch", flush=True)
+                    return
         del model
         if device.type == "cuda":
             torch.cuda.empty_cache()
