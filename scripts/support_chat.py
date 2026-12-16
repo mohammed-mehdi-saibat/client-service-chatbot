@@ -17,6 +17,8 @@ SUGGESTIONS = {
     "Resolve a card charge": "I see a duplicate card charge. What should I do?",
     "Return an item": "How do I return an item I bought online?",
 }
+SUGGESTION_ICONS = ("local_shipping", "account_balance_wallet", "credit_card", "inventory_2")
+BRAND = '<span class="desk-mark" aria-hidden="true"><i></i><i></i></span>'
 
 
 def copy_response(content):
@@ -24,8 +26,9 @@ def copy_response(content):
     components.html(f'''
         <style>
           body {{ margin: 0; font: 12px system-ui; }}
-          button {{ color: #bac7c1; background: #202524; border: 1px solid #353d39;
-                    border-radius: 6px; padding: 4px 8px; cursor: pointer; }}
+          button {{ color: #aebeb7; background: transparent; border: 1px solid #34433d;
+                    border-radius: 8px; padding: 5px 9px; cursor: pointer; }}
+          button:hover {{ color: #b8f6da; background: #20332b; }}
         </style>
         <button type="button">Copy response</button>
         <script>
@@ -55,14 +58,15 @@ def connection_status(config):
 
 def sidebar(store):
     with st.sidebar:
-        st.markdown("### Relay Desk")
-        if st.button("New chat", icon=":material/add:", width="stretch"):
+        st.html(f'<div class="desk-brand desk-sidebar-brand">{BRAND}<strong>Relay Desk</strong></div>')
+        if st.button("New chat", icon=":material/add:", width="stretch", key="new-chat"):
             st.session_state.chat = None
             st.rerun()
         st.caption("Conversation history")
         for chat, title in store.list():
             selected = chat == st.session_state.chat
-            if st.button(title, key=f"open-{chat}", type="primary" if selected else "tertiary", width="stretch"):
+            if st.button(title, key=f"open-{chat}", type="primary" if selected else "tertiary",
+                         icon=":material/chat_bubble_outline:", width="stretch"):
                 st.session_state.chat = chat
                 st.rerun()
             if selected:
@@ -82,7 +86,7 @@ def sidebar(store):
 def generate(config, store, chat, messages):
     with st.chat_message("assistant", avatar=":material/support_agent:"):
         waiting = st.empty()
-        waiting.caption("Preparing your reply...")
+        waiting.html('<div class="desk-waiting" role="status">Preparing your reply</div>')
 
         def chunks():
             for chunk in SupportAPI(config).stream(messages):
@@ -90,7 +94,7 @@ def generate(config, store, chat, messages):
                 yield chunk
 
         try:
-            response = st.write_stream(chunks(), cursor="|")
+            response = st.write_stream(chunks(), cursor="▍")
         except ChatError as error:
             waiting.empty()
             st.error(str(error))
@@ -117,16 +121,16 @@ def main():
     sidebar(store)
     chat = st.session_state.chat
     messages = store.get(chat)
-    brand, connection = st.columns([3, 1])
-    brand.html('<div class="desk-brand">Relay Desk / Customer support</div>')
     status = connection_status(config)
     css = " connected" if status == "Connected" else ""
-    connection.html(f'<div class="desk-connection{css}" role="status">{status}</div>')
+    st.html(f'<div class="desk-top"><span>Customer support</span>'
+            f'<span class="desk-connection{css}" role="status">{status}</span></div>')
 
     suggested = None
     if not messages:
-        st.html('''
+        st.html(f'''
             <section class="desk-welcome">
+              {BRAND}
               <h1>How can we help?</h1>
               <p>Get help with orders, refunds, deliveries, and payments.</p>
             </section>
@@ -134,7 +138,7 @@ def main():
         with st.container(key="suggestions"):
             columns = st.columns(2)
             for index, (label, text) in enumerate(SUGGESTIONS.items()):
-                if columns[index % 2].button(label, width="stretch"):
+                if columns[index % 2].button(label, icon=f":material/{SUGGESTION_ICONS[index]}:", width="stretch"):
                     suggested = text
 
     for message in messages:
