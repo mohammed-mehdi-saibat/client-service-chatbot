@@ -2,26 +2,64 @@
 
 **Deployment validation candidate** is Qwen2.5-1.5B-Instruct at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` with QLoRA checkpoint 5,376, rank 16, on the dense BF16 base used for evaluation. LoRA led the automatic metrics. QLoRA led judged correctness, the priority for support replies. The blinded human spot check remains pending. Use the [judge report](llm-judge.md) and adapter SHA-256 from [the evaluation record](../reports/held-out-results.json).
 
-## First approved deployment run
+## Local feasibility
 
-1. Choose a supported Linux vLLM release and container for the target NVIDIA driver and Blackwell compute capability. Record the container digest, vLLM and CUDA versions, GPU and driver. Keep deployment separate from the evaluation environment. Verify the pinned base and adapter, including target modules, before serving. [vLLM GPU installation](https://docs.vllm.ai/en/latest/getting_started/installation/gpu/)
-2. Stage the pinned base snapshot and statically register the verified adapter. Bind to loopback for the benchmark. Query `/v1/models` and send a chat request with `model: support-lora`. Check that startup reports adapter attachment and that serving honors the pinned Qwen chat template, BF16, greedy decoding and the shared stop tokens. Compare a few local fixtures against the Transformers path to catch a wrong adapter, template or stop condition before timing. [vLLM LoRA serving](https://docs.vllm.ai/en/stable/features/lora/) · [Server flags](https://docs.vllm.ai/en/stable/cli/serve/)
+Ubuntu 24.04 runs on WSL2 and sees the RTX 2000 Ada through `nvidia-smi` with about 7.5 GiB free. Driver 573.44 reports CUDA 12.8 support. Docker Desktop's Linux engine was stopped during inspection. Use a separate Linux environment and the published vLLM 0.11.2 CUDA 12.8 build for validation. The earlier Transformers inference fit in about 3.27 GiB reserved. vLLM still needs room for its runtime and KV cache, so start with a 1,024-token context, eager execution, and a 65% GPU memory budget. [vLLM CUDA 12.8 install guide](https://docs.vllm.ai/en/v0.11.2/getting_started/installation/gpu/)
 
 ```bash
-vllm serve "$PINNED_QWEN_SNAPSHOT" \
-  --host 127.0.0.1 --port 8000 --dtype bfloat16 --max-model-len 1024 \
-  --generation-config vllm --enable-lora --max-lora-rank 16 \
-  --lora-modules "support-lora=$VERIFIED_LORA_ADAPTER"
+# From the repository root in Ubuntu WSL2
+python3 -m venv ~/.venvs/chatbot-vllm
+source ~/.venvs/chatbot-vllm/bin/activate
+python -m pip install -r requirements-serving.txt --extra-index-url https://download.pytorch.org/whl/cu128
+export PYTHONPATH="$PWD/src"
+python -m customer_support.serve_support stage
+python -m customer_support.serve_support vllm
 ```
 
-Use `temperature: 0` and `max_tokens: 256` in comparable requests. Derive EOS and stop tokens from the pinned tokenizer. A 1,024-token server context accommodates the evaluation protocol's 768-token input limit plus the 256-token completion cap.
+The launcher verifies the QLoRA adapter hashes against the full evaluation record, reuses the pinned base snapshot, and serves the adapter as `support-qlora` on loopback. Both trained adapters and the evaluation archives stay in their existing locations. To reuse a complete Windows Hugging Face cache, set `HF_HOME` to its `/mnt/c/.../.cache/huggingface` path and `HF_HUB_OFFLINE=1` before launch. [vLLM LoRA serving](https://docs.vllm.ai/en/stable/features/lora/)
 
-## Transformers vs vLLM comparison
+```bash
+curl -fsS http://127.0.0.1:8000/v1/models
+curl -fsS http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"support-qlora","messages":[{"role":"user","content":"How can I check my refund status?"}],"temperature":0,"max_tokens":256,"stop_token_ids":[151645,151643]}'
+```
 
-Run one backend at a time on the same GPU. Start with concurrency **1, 4, 8 and 16**. Use an identical fixed mix of prompts, cap, tokenizer, adapter, precision, and client streaming protocol. Include warm-up, keep cold-start timing separate, and report the number of timed repeats and successful requests. Record output length and cap rate. Benchmark sequential Transformers generation separately from any batching or queueing variant you give it. Compare both through the same client-side timing boundary or label in-process measurements separately. Use the vLLM serving harness for vLLM-specific checks. [vLLM benchmark CLI](https://docs.vllm.ai/en/latest/benchmarking/cli/)
+The pinned Qwen template, BF16 base, one user turn, greedy decoding, 768-token prompt budget and 256-token generation cap match the evaluation. The two EOS IDs are pinned. The benchmark disables vLLM prefix caching to avoid rewarding repeated prompts. Engine kernels and adapter math can still lead to different outputs, so verify parity on a few fixed prompts before interpreting timing.
 
-Report p50 and p95 end-to-end latency and time to first token, time per output token after the first token, successful requests/sec, generated tokens/sec, errors, and peak process VRAM above the idle baseline. TPOT divides time after the first token by the number of remaining generated tokens, so it is undefined for one-token replies. Store raw request timings, settings, warm-up boundaries and environment details outside Git. Publish lightweight tables and charts.
+## Consume the REST API
 
-For the debriefing, explain how the KV cache reuses attention state, how PagedAttention allocates that state in blocks, and how continuous batching lets requests enter and leave the batch between decoding steps. Explain why concurrency can raise throughput and also increase tail latency. The Streamlit app can use the selected model through the OpenAI-compatible endpoint after the serving and comparison checks pass.
+External applications on this computer can use the OpenAI client with the loopback URL. This example uses the local adapter alias and the evaluation decoding options.
 
-Deployment, GPU benchmarking and public exposure are pending approval. No vLLM runtime was installed or started for this plan.
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="local")
+reply = client.chat.completions.create(
+    model="support-qlora",
+    messages=[{"role": "user", "content": "How can I check my refund status?"}],
+    temperature=0,
+    max_tokens=256,
+    extra_body={"stop_token_ids": [151645, 151643]},
+)
+print(reply.choices[0].message.content)
+```
+
+Set `stream=True` and `stream_options={"include_usage": True}` to receive text deltas followed by token usage. Discover the model alias through `GET /v1/models`. The development server binds to loopback and the example key is a placeholder. [vLLM OpenAI-compatible quickstart](https://docs.vllm.ai/en/v0.11.2/getting_started/quickstart/)
+
+## Transformers versus vLLM
+
+Run the suite from the same WSL environment as above. It keeps each server alive until its last client finishes, runs only one backend at a time, and benchmarks 1, 2 and 4 concurrent requests. The Transformers endpoint queues work through a single generation worker. The eight benchmark prompts are synthetic. The suite verifies the model list and non-streaming completion before measuring streaming requests.
+
+```bash
+bash scripts/run_serving_benchmark.sh runs/serving/final-grid
+# Run with a Python environment that has matplotlib installed.
+python scripts/report_serving.py runs/serving/final-grid reports
+```
+
+See the [measured comparison](../reports/serving-benchmark.md) for latency, throughput, device VRAM and output lengths. TTFT includes queueing and HTTP overhead up to the first visible text. Transformers may wait for a complete word before emitting text. The GPU samples include engine allocations, including vLLM?s KV cache pool. Keep other GPU workloads closed when reproducing the comparison.
+
+## Debriefing concepts
+
+- **KV cache** stores attention keys and values for tokens already processed so successive decoding steps can reuse them. Cache memory grows with the number and length of active sequences.
+- **PagedAttention** maps sequences to fixed-size blocks of KV cache that can occupy noncontiguous physical memory. Allocating and recycling blocks as sequences grow and finish reduces fragmentation. [PagedAttention paper](https://arxiv.org/abs/2309.06180)
+- **Continuous batching** updates the active batch between generation steps. When one sequence finishes, the scheduler can admit another while other sequences continue decoding. More work per GPU step can raise aggregate throughput, while waiting, longer outputs and contention can still raise individual latency. [vLLM overview](https://docs.vllm.ai/en/v0.11.0/index.html)
