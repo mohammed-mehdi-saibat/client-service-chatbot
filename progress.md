@@ -59,3 +59,5 @@ The [roadmap](README.md#roadmap) lists remaining phases and final deliverables.
 - The local [blinded reviewer](docs/evaluation.md#blinded-qualitative-review) is ready. Ratings are saved separately and aggregation is gated on a completed, locked review.
 - Full manual rating was replaced by [automated qualitative evaluation](docs/llm-judge.md). All 180 local judge ratings were finalized. QLoRA checkpoint 5,376 is the deployment validation candidate based on judged correctness, while LoRA leads the automatic reference metrics. The 11-request blinded manual spot check is pending.
 - Completed the [local serving benchmark](reports/serving-benchmark.md) on the RTX 2000 Ada through Ubuntu WSL2. Both backends completed all 48 timed requests combined across concurrency 1, 2 and 4. At concurrency 4, vLLM reached 51.44 output tokens/sec and Transformers reached 8.09. The [deployment guide](docs/vllm-plan.md) documents REST integration and benchmark reproduction. Streamlit is the next phase.
+
+- Implemented [Relay Desk](docs/support-chat.md), a local Streamlit chat client for the existing QLoRA vLLM API with streaming and SQLite conversation history.

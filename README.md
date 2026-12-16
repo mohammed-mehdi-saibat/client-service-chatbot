@@ -69,7 +69,7 @@ The [full held-out results](reports/held-out-results.md) compare all three model
 6. Fine-tune with 4-bit BitsAndBytes QLoRA for 10 epochs and measure GPU memory.
 7. Compare baseline, LoRA, and QLoRA using BLEU, ROUGE, BERTScore, and human review. Record hallucinations, training and validation losses, and training time.
 8. Serve the selected model with vLLM. Compare Transformers and vLLM on response latency, time to first token, throughput, and memory.
-9. Build the Streamlit chatbot.
+9. Build the [Relay Desk Streamlit chatbot](docs/support-chat.md).
 10. Containerize the solution with Docker.
 11. Test and audit the project. Deliver the GitHub repository with notebooks, source, and documentation, plus the Jira project tracking link.
 

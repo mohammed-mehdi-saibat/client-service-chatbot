@@ -63,3 +63,5 @@ See the [measured comparison](../reports/serving-benchmark.md) for latency, thro
 - **KV cache** stores attention keys and values for tokens already processed so successive decoding steps can reuse them. Cache memory grows with the number and length of active sequences.
 - **PagedAttention** maps sequences to fixed-size blocks of KV cache that can occupy noncontiguous physical memory. Allocating and recycling blocks as sequences grow and finish reduces fragmentation. [PagedAttention paper](https://arxiv.org/abs/2309.06180)
 - **Continuous batching** updates the active batch between generation steps. When one sequence finishes, the scheduler can admit another while other sequences continue decoding. More work per GPU step can raise aggregate throughput, while waiting, longer outputs and contention can still raise individual latency. [vLLM overview](https://docs.vllm.ai/en/v0.11.0/index.html)
+
+The [Relay Desk launch guide](support-chat.md) configures the separate Streamlit client for this API.
