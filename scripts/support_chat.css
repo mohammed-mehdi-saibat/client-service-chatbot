@@ -56,7 +56,11 @@
 
 [data-testid="stChatInput"] { border: 1px solid var(--desk-border); border-radius: 1.45rem;
     background: #1b2421; padding: .14rem .3rem; box-shadow: 0 8px 24px #0003; }
-[data-testid="stChatInput"]:focus-within { border-color: #77af97; }
+[data-testid="stChatInput"]:focus-within {
+    border-color: #5b8874;
+    box-shadow: 0 8px 24px #0003, 0 0 0 2px #8ad9b70d;
+}
+[data-testid="stChatInput"] > div:focus-within { border-color: transparent; }
 [data-testid="stChatInputSubmitButton"]:enabled { color: #11251c; background: #8ad9b7; border-radius: 50%; }
 [data-testid="stChatMessage"] { background: transparent; padding: .7rem 0; gap: .75rem; }
 [data-testid="stChatMessage"]:has([aria-label="Chat message from user"]) {
