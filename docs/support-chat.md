@@ -55,3 +55,5 @@ Conversation history persists in a single local SQLite file and is shared by bro
 The future Smart Delivery FastAPI application can call vLLM directly through `GET /v1/models` and `POST /v1/chat/completions`. It can use the OpenAI client example in the [deployment guide](vllm-plan.md#consume-the-rest-api). Streaming uses server-sent events ending in `[DONE]`. Streamlit is one API client and can be stopped independently. [Streamlit chat input behavior](https://docs.streamlit.io/develop/api-reference/chat/st.chat_input)
 
 [Desktop screenshot](../reports/relay-desk-desktop.png) | [Mobile screenshot](../reports/relay-desk-mobile.png)
+
+For containerized local deployment, see the [Docker Compose guide](docker.md).

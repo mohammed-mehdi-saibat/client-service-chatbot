@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!requirements-chat.txt
+!requirements-serving.txt
+!.streamlit/
+!.streamlit/config.toml
+!src/
+!src/customer_support/
+!src/customer_support/*.py
+!scripts/
+!scripts/support_chat.py
+!scripts/support_chat.css
+!configs/
+!configs/evaluation.json
+!reports/
+!reports/held-out-results.json

@@ -1,0 +1,57 @@
+services:
+  inference:
+    build:
+      context: .
+      target: inference
+    command: ["--gpu-memory-utilization", "${GPU_MEMORY_UTILIZATION:-0.65}"]
+    gpus: all
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:${INFERENCE_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${HF_CACHE_HOST:?Set HF_CACHE_HOST to the Hugging Face hub directory}
+        target: /models/hub
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${QLORA_ADAPTER_HOST:-./artifacts/full-d393579fcc41b926ca125484c4fede252862b8ea/evaluation-adapters/qlora/adapter-best}
+        target: /models/adapter
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; assert any(m['id']=='support-qlora' for m in json.load(urllib.request.urlopen('http://127.0.0.1:8000/v1/models',timeout=3))['data'])"]
+      interval: 5s
+      timeout: 4s
+      start_period: 120s
+      retries: 12
+  frontend:
+    build:
+      context: .
+      target: frontend
+    depends_on:
+      inference:
+        condition: service_healthy
+    environment:
+      SUPPORT_API_URL: ${SUPPORT_API_URL:-http://inference:8000/v1}
+      SUPPORT_MODEL: ${SUPPORT_MODEL:-support-qlora}
+      SUPPORT_TEMPERATURE: ${SUPPORT_TEMPERATURE:-0}
+      SUPPORT_MAX_TOKENS: ${SUPPORT_MAX_TOKENS:-256}
+      SUPPORT_TIMEOUT: ${SUPPORT_TIMEOUT:-90}
+      SUPPORT_HISTORY_TURNS: ${SUPPORT_HISTORY_TURNS:-3}
+      SUPPORT_API_KEY: ${SUPPORT_API_KEY:-}
+      SUPPORT_CHAT_DB: /history/conversations.sqlite3
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8501}:8501"
+    volumes:
+      - history:/history
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8501/_stcore/health',timeout=3).status == 200"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 5
+volumes:
+  history:

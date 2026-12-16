@@ -1,6 +1,7 @@
 """Serve the verified QLoRA adapter for local deployment validation."""
 
 import argparse
+import hashlib
 import json
 import os
 import time
@@ -15,21 +16,29 @@ MODEL = "support-qlora"
 STOP_IDS = [151645, 151643]
 
 
-def stage():
+def stage(mounted_adapter=None):
     config = read_json(Path("configs/evaluation.json"))
-    archives = Path("artifacts") / f"full-{config['training_commit']}"
-    adapter, identity = prepare_adapter(archives, archives / "evaluation-adapters", "qlora", config)
     expected = read_json(Path("reports/held-out-results.json"))["generation"]["adapters"]["qlora"]
+    if mounted_adapter is None:
+        archives = Path("artifacts") / f"full-{config['training_commit']}"
+        adapter, identity = prepare_adapter(archives, archives / "evaluation-adapters", "qlora", config)
+    else:
+        adapter = mounted_adapter
+        identity = dict(expected)
+        for name, key in (("adapter_config.json", "config_sha256"),
+                          ("adapter_model.safetensors", "weights_sha256")):
+            with (adapter / name).open("rb") as handle:
+                identity[key] = hashlib.file_digest(handle, "sha256").hexdigest()
     if identity != expected or identity["checkpoint"] != "checkpoint-5376":
         raise ValueError("Adapter identity differs from the evaluated QLoRA checkpoint")
     return config, base_snapshot(), adapter.resolve()
 
 
-def vllm_command(config, base, adapter, port, utilization):
+def vllm_command(config, base, adapter, port, utilization, host="127.0.0.1"):
     context = config["max_input_tokens"] + config["max_new_tokens"]
     generation = json.dumps({"temperature": 0, "max_new_tokens": config["max_new_tokens"],
                              "eos_token_id": STOP_IDS, "repetition_penalty": 1.0})
-    return ["vllm", "serve", str(base), "--host", "127.0.0.1", "--port", str(port),
+    return ["vllm", "serve", str(base), "--host", host, "--port", str(port),
             "--dtype", config["dtype"], "--seed", str(config["seed"]),
             "--max-model-len", str(context), "--max-num-seqs", "16",
             "--gpu-memory-utilization", str(utilization), "--enforce-eager", "--no-enable-prefix-caching",
@@ -121,13 +130,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backend", choices=("stage", "vllm", "transformers"))
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--mounted-adapter", type=Path)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.65)
     args = parser.parse_args()
-    config, base, adapter = stage()
+    config, base, adapter = stage(args.mounted_adapter)
     if args.backend == "stage":
         print(f"Base: {base}\nVerified adapter: {adapter}")
     elif args.backend == "vllm":
-        command = vllm_command(config, base, adapter, args.port, args.gpu_memory_utilization)
+        command = vllm_command(config, base, adapter, args.port, args.gpu_memory_utilization, args.host)
         os.execvp(command[0], command)
     else:
         import uvicorn
