@@ -14,7 +14,7 @@ from customer_support.conversations import Conversations
 SUGGESTIONS = {
     "Track an order": "How can I check where my order is?",
     "Check a refund": "How can I check whether my refund has been processed?",
-    "Resolve a card charge": "I see a duplicate card charge. What should I do?",
+    "Card charge help": "I see a duplicate card charge. What should I do?",
     "Return an item": "How do I return an item I bought online?",
 }
 SUGGESTION_ICONS = ("local_shipping", "account_balance_wallet", "credit_card", "inventory_2")
@@ -56,9 +56,12 @@ def connection_status(config):
     return SupportAPI(config).status()
 
 
-def sidebar(store):
+def sidebar(store, config):
     with st.sidebar:
         st.html(f'<div class="desk-brand desk-sidebar-brand">{BRAND}<strong>Relay Desk</strong></div>')
+        status = connection_status(config)
+        css = " connected" if status == "Connected" else ""
+        st.html(f'<div class="desk-connection{css}" role="status">{status}</div>')
         if st.button("New chat", icon=":material/add:", width="stretch", key="new-chat"):
             st.session_state.chat = None
             st.rerun()
@@ -94,7 +97,7 @@ def generate(config, store, chat, messages):
                 yield chunk
 
         try:
-            response = st.write_stream(chunks(), cursor="▍")
+            response = st.write_stream(chunks(), cursor="â–")
         except ChatError as error:
             waiting.empty()
             st.error(str(error))
@@ -118,15 +121,11 @@ def main():
     if "chat" not in st.session_state:
         chats = store.list()
         st.session_state.chat = chats[0][0] if chats else None
-    sidebar(store)
+    sidebar(store, config)
     chat = st.session_state.chat
     messages = store.get(chat)
-    status = connection_status(config)
-    css = " connected" if status == "Connected" else ""
-    st.html(f'<div class="desk-top"><span>Customer support</span>'
-            f'<span class="desk-connection{css}" role="status">{status}</span></div>')
-
     suggested = None
+    submitted = None
     if not messages:
         st.html(f'''
             <section class="desk-welcome">
@@ -135,11 +134,21 @@ def main():
               <p>Get help with orders, refunds, deliveries, and payments.</p>
             </section>
         ''')
+        with st.container(key="welcome-composer"):
+            submitted = st.chat_input("Message Relay Desk", max_chars=2000)
         with st.container(key="suggestions"):
-            columns = st.columns(2)
+            columns = st.columns(4)
             for index, (label, text) in enumerate(SUGGESTIONS.items()):
-                if columns[index % 2].button(label, icon=f":material/{SUGGESTION_ICONS[index]}:", width="stretch"):
+                if columns[index].button(label, icon=f":material/{SUGGESTION_ICONS[index]}:", width="stretch"):
                     suggested = text
+        recent = store.list()[:3]
+        if recent:
+            with st.container(key="recent"):
+                st.caption("Recent conversations")
+                for recent_chat, title in recent:
+                    if st.button(title, key=f"recent-{recent_chat}", icon=":material/chat_bubble_outline:", width="stretch"):
+                        st.session_state.chat = recent_chat
+                        st.rerun()
 
     for message in messages:
         is_user = message["role"] == "user"
@@ -153,7 +162,8 @@ def main():
 
     pending = bool(messages and messages[-1]["role"] == "user")
     retry = pending and st.button("Retry response", icon=":material/refresh:")
-    submitted = st.chat_input("Message Relay Desk", max_chars=2000, disabled=pending)
+    if messages:
+        submitted = st.chat_input("Message Relay Desk", max_chars=2000, disabled=pending)
     prompt = (suggested or submitted or "").strip()
     if prompt:
         if chat is None or not messages:

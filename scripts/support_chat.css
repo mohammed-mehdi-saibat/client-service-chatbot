@@ -12,9 +12,6 @@
 [data-testid="stMainMenu"], [data-testid="stToolbarActions"], footer { display: none; }
 [data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"] { opacity: 1; }
 
-.desk-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem;
-    padding-bottom: .85rem; border-bottom: 1px solid var(--desk-border); color: var(--desk-muted);
-    font-size: .82rem; font-weight: 620; }
 .desk-connection { display: inline-flex; align-items: center; gap: .42rem; white-space: nowrap;
     padding: .25rem .58rem; border: 1px solid var(--desk-border); border-radius: 99px;
     font-size: .74rem; font-weight: 500; }
@@ -84,4 +81,64 @@
     .desk-welcome { padding-top: 1.75rem; padding-bottom: 1.05rem; }
     .st-key-suggestions button { min-height: 3rem; padding-block: .55rem; }
     [data-testid="stChatMessage"] { gap: .55rem; }
+}
+
+/* Ambient surfaces and welcome layout */
+[data-testid="stAppViewContainer"] {
+    --desk-bg: #090c09;
+    --desk-surface: #18201bc9;
+    --desk-border: #b1cbbb33;
+    --desk-muted: #b2bdb0;
+    --desk-accent: #a7e568;
+    background:
+        radial-gradient(ellipse at 25% 20%, #39572691, transparent 44%),
+        radial-gradient(ellipse at 91% 17%, #19515c70, transparent 38%),
+        radial-gradient(ellipse at 63% 94%, #183c3069, transparent 39%),
+        var(--desk-bg);
+}
+[data-testid="stHeader"], [data-testid="stBottomBlockContainer"] { background: transparent; }
+[data-testid="stSidebar"] {
+    background: #151d16ca;
+    border: 1px solid #b1cbbb33;
+    border-radius: 1.8rem;
+    margin: .8rem .65rem;
+    height: calc(100dvh - 1.6rem);
+    box-shadow: 0 10px 38px #0005;
+    backdrop-filter: blur(18px);
+}
+[data-testid="stSidebar"][aria-expanded="false"] { margin-inline: 0; }
+.desk-sidebar-brand { color: #eef2e8; }
+.desk-connection { background: #13201a80; }
+.desk-connection.connected::before { background: #a7e568; }
+.desk-mark { background: linear-gradient(135deg, #a7e568, #65cdd1); color: #16271b; border-color: #e1ffbc66; }
+.desk-welcome { text-align: center; padding: clamp(2.1rem, 13vh, 9rem) 0 .65rem; }
+.desk-welcome h1 { color: #eef2e8; font-size: clamp(2.2rem, 5vw, 3.45rem); }
+[data-testid="stChatInput"] { background: #0b100eeb; }
+[data-testid="stChatInputSubmitButton"]:enabled,
+[class*="st-key-open-"] button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(110deg, #a7e568, #65cdd1);
+    color: #11231a;
+    border-color: #abdfab;
+}
+.st-key-suggestions { align-items: center; }
+.st-key-suggestions button {
+    min-height: 2.3rem; border-radius: 99px; padding: .3rem .88rem;
+    font-size: .84rem; background: #1a251bc9;
+}
+.st-key-recent button {
+    justify-content: flex-start; text-align: left; background: #171f18bf;
+    border-color: var(--desk-border); border-radius: .8rem;
+}
+.st-key-recent button:hover { background: #26382a; border-color: #7eb690; }
+.st-key-recent button > div, [class*="st-key-open-"] button > div {
+    justify-content: flex-start;
+    width: 100%;
+}
+@media (min-width: 641px) {
+    .st-key-suggestions [data-testid="stHorizontalBlock"] { gap: .55rem; }
+    .st-key-suggestions [data-testid="stColumn"] { min-width: 0; }
+}
+@media (max-width: 640px) {
+    .desk-welcome { padding-top: 2.4rem; }
+    .st-key-suggestions button { min-height: 2.6rem; }
 }
