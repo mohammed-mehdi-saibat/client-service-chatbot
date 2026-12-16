@@ -84,6 +84,9 @@ def sidebar(store, config):
                         store.delete(chat)
                         st.session_state.chat = None
                         st.rerun()
+        with st.container(key="sidebar-credit"):
+            st.html('<div class="desk-credit">Made by '
+                    '<a href="https://mehdi-saibat.vercel.app/">Mohammed Mehdi Saibat</a></div>')
 
 
 def generate(config, store, chat, messages):
